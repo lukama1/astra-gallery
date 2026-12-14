@@ -342,6 +342,12 @@ document.getElementById('tagsRow').addEventListener('click',function(e){var b=e.
 var qt;document.getElementById('q').addEventListener('input',function(e){clearTimeout(qt);qt=setTimeout(function(){st.q=e.target.value.trim();apply()},140)});
 document.getElementById('sort').addEventListener('change',function(e){st.sort=e.target.value;apply()});
 document.getElementById('moreBtn').addEventListener('click',more);
+/* load the next batch automatically as the visitor scrolls down */
+var moreBox=document.querySelector('.more');
+function nearEnd(){var r=moreBox.getBoundingClientRect();return r.top<innerHeight+900}
+function autoMore(){if(shown<LIST.length&&nearEnd()){more();requestAnimationFrame(autoMore)}}
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(es[0].isIntersecting)autoMore()},{rootMargin:'900px 0px'}).observe(moreBox);
+else addEventListener('scroll',autoMore,{passive:true});
 var pauseBtn=document.getElementById('pause');
 function setPaused(p){paused=p;pauseBtn.textContent=p?'Play previews':'Pause previews';pauseBtn.setAttribute('aria-pressed',p);store('astra-paused',p?'1':null);syncAll()}
 pauseBtn.addEventListener('click',function(){if(reduce&&paused){reduce=false}setPaused(!paused)});
@@ -359,7 +365,7 @@ function show(it){
   var p=it.pr?'<div class="pbox"><div class="ph"><span>'+esc(PSL[it.ps]||PSL.post)+'</span><button class="copy" type="button" id="copyBtn">Copy</button></div><pre>'+esc(it.pr)+'</pre></div>':'<div class="nop">The author didn’t share a prompt for this one.</div>';
   var old=dlg.querySelector('video');if(old){old.pause();old.removeAttribute('src');try{old.load()}catch(e){}}
   dlg.innerHTML=
-   '<div class="stage"><video id="mv" controls autoplay playsinline src="'+esc(vurl(it))+'"></video>'+
+   '<div class="stage"><video id="mv" controls autoplay muted playsinline src="'+esc(vurl(it))+'"></video>'+
    '<div class="note">Full video from X · <a href="'+url+'" target="_blank" rel="noopener noreferrer">open the post</a></div></div>'+
    '<div class="side">'+
     '<div class="shead">'+avatar(it)+'<div style="min-width:0"><div class="nm">'+esc(it.n)+'</div><div class="hd">@'+esc(it.h)+'</div></div><span class="spacer"></span>'+
@@ -376,7 +382,7 @@ function show(it){
    '</div>';
   mopen=true;syncAll();
   modal.classList.add('open');document.body.style.overflow='hidden';
-  var mv=document.getElementById('mv');var pp=mv.play();if(pp&&pp.catch)pp.catch(function(){});
+  var mv=document.getElementById('mv');mv.muted=true;mv.defaultMuted=true;var pp=mv.play();if(pp&&pp.catch)pp.catch(function(){});
   document.getElementById('closeBtn').onclick=close;
   document.getElementById('prevBtn').onclick=function(){openAt(cur-1)};
   document.getElementById('nextBtn').onclick=function(){openAt(cur+1)};

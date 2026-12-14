@@ -81,12 +81,16 @@ def make_preview(k, url, start):
     tmp = out + '.tmp.mp4'
     try:
         if not os.path.exists(out):
-            subprocess.run(
-                ['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-ss', str(start), '-t', str(CLIP),
-                 '-i', url, '-an', '-vf', "scale='min(480,iw)':-2,fps=30", '-c:v', 'libx264',
-                 '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp],
-                check=True, timeout=180)
-            if os.path.getsize(tmp) < 2000:
+            # try the chosen window first, then the start of the video
+            for s in ([start, 0.0] if start > 0 else [0.0]):
+                r = subprocess.run(
+                    ['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-ss', str(s), '-t', str(CLIP),
+                     '-i', url, '-an', '-vf', "scale='min(480,iw)':-2,fps=30", '-c:v', 'libx264',
+                     '-preset', 'veryfast', '-crf', '30', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', tmp],
+                    timeout=180)
+                if r.returncode == 0 and os.path.exists(tmp) and os.path.getsize(tmp) >= 1500:
+                    break
+            else:
                 raise RuntimeError('clip too small')
             os.replace(tmp, out)
         if not os.path.exists(jpg):
