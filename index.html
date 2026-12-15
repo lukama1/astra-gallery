@@ -145,6 +145,12 @@ dt{color:var(--fg2)}
 dd{margin:0}
 .sfoot{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--fg2)}
 .sfoot .b{display:flex;gap:8px}
+.totop{position:fixed;right:24px;bottom:24px;z-index:40;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--fg);display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .2s,transform .2s,visibility .2s,background .15s}
+.totop.show{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:var(--pill)}
+.totop:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.totop svg{width:20px;height:20px}
+@media (max-width:640px){.totop{right:16px;bottom:16px}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--chipOn);color:var(--chipOnFg);padding:9px 16px;border-radius:999px;font-size:13.5px;opacity:0;transition:.2s;z-index:60;pointer-events:none}
 .toast.on{opacity:1;transform:translateX(-50%)}
 
@@ -218,6 +224,7 @@ dd{margin:0}
   <span>Unofficial gallery of public X posts. Videos and prompts belong to their authors; each card links to the original post.</span>
   <span id="foot">528 posts · updated December 13, 2026</span>
 </div></footer>
+<button class="totop" id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg></button>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Video details">
   <div class="dlg" id="dlg"></div>
@@ -348,6 +355,12 @@ function nearEnd(){var r=moreBox.getBoundingClientRect();return r.top<innerHeigh
 function autoMore(){if(shown<LIST.length&&nearEnd()){more();requestAnimationFrame(autoMore)}}
 if('IntersectionObserver' in window)new IntersectionObserver(function(es){if(es[0].isIntersecting)autoMore()},{rootMargin:'900px 0px'}).observe(moreBox);
 else addEventListener('scroll',autoMore,{passive:true});
+/* back-to-top button: shows once scrolled down, hidden at the top */
+var toTop=document.getElementById('toTop'),ttRaf=0;
+function ttSync(){ttRaf=0;toTop.classList.toggle('show',scrollY>600)}
+addEventListener('scroll',function(){if(!ttRaf)ttRaf=requestAnimationFrame(ttSync)},{passive:true});
+toTop.addEventListener('click',function(){scrollTo({top:0,behavior:reduce?'auto':'smooth'});toTop.blur()});
+ttSync();
 var pauseBtn=document.getElementById('pause');
 function setPaused(p){paused=p;pauseBtn.textContent=p?'Play previews':'Pause previews';pauseBtn.setAttribute('aria-pressed',p);store('astra-paused',p?'1':null);syncAll()}
 pauseBtn.addEventListener('click',function(){if(reduce&&paused){reduce=false}setPaused(!paused)});
