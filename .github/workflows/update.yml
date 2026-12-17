@@ -1,16 +1,8 @@
 name: Update gallery
 
 on:
-  schedule:
-    - cron: '17 */6 * * *'
+  # The source gallery is paused, so the schedule is off. Run by hand from the Actions tab.
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'tools/**'
-      - 'template.html'
-      - 'data/overrides.json'
-      - '.github/workflows/update.yml'
 
 permissions:
   contents: write
